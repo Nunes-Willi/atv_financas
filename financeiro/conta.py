@@ -4,10 +4,21 @@ from financeiro.estrategia_rendimento import EstrategiaRendimento
 
 class Conta:
     def __init__(self, nome: str, idade: int, saldo: float) -> None:
+        self._id: int | None = None
         self.nome = nome
         self.idade = idade
         self.saldo = saldo
         self.lancamentos = []
+        
+        
+    @property
+    def id(self) -> int | None:
+        return self._id
+
+    def atribuir_id(self, id: int) -> None:
+        if self._id is not None:
+            raise ValueError("Conta ja possui identidade")
+        self._id = id
         
     def abrir_conta(self) -> bool:
         if self.nome == "":

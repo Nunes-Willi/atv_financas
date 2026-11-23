@@ -7,6 +7,7 @@ class Lancamento:
         self.valor = valor
         self.data = data
         self.categoria = categoria
+        self._id: int | None = None
         
     def validar_valor(self) -> bool:
         if self.valor == 0:
@@ -17,3 +18,12 @@ class Lancamento:
         if self.descricao == "":
             raise ValueError("A descrição não pode estar vazia")
         return True
+    
+    @property
+    def id(self) -> int | None:
+        return self._id
+
+    def atribuir_id(self, id: int) -> None:
+        if self._id is not None:
+            raise ValueError("Lançamento ja possui identidade")
+        self._id = id
