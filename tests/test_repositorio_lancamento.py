@@ -1,10 +1,13 @@
 from datetime import date
+import sqlite3
+
+import pytest
 
 from financeiro.categoria import Categoria
 from financeiro.lancamento import Lancamento
-from financeiro.repositorio_lancamento_memoria import (
-    RepositorioLancamentoMemoria,
-)
+from financeiro.repositorio_lancamento_memoria import (RepositorioLancamentoMemoria,)
+from financeiro.repositorio_lancamento_sqlite import (RepositorioLancamentoSQLite,)
+from financeiro.sqlite import criar_esquema
 
 
 def criar_lancamento():
@@ -16,9 +19,18 @@ def criar_lancamento():
     )
 
 
-def test_adicionar_atribui_id():
-    repositorio = RepositorioLancamentoMemoria()
+@pytest.fixture(params=["memoria", "sqlite"])
+def repositorio(request):
+    if request.param == "memoria":
+        return RepositorioLancamentoMemoria()
 
+    conexao = sqlite3.connect(":memory:")
+    criar_esquema(conexao)
+
+    return RepositorioLancamentoSQLite(conexao)
+
+
+def test_adicionar_atribui_id(repositorio):
     lancamento = criar_lancamento()
 
     repositorio.adicionar(lancamento)
@@ -26,9 +38,7 @@ def test_adicionar_atribui_id():
     assert lancamento.id == 1
 
 
-def test_adicionar_dois_lancamentos_atribui_ids_diferentes():
-    repositorio = RepositorioLancamentoMemoria()
-
+def test_adicionar_dois_lancamentos_atribui_ids_diferentes(repositorio):
     lancamento1 = criar_lancamento()
     lancamento2 = criar_lancamento()
 
@@ -39,23 +49,28 @@ def test_adicionar_dois_lancamentos_atribui_ids_diferentes():
     assert lancamento2.id == 2
 
 
-def test_obter_lancamento():
-    repositorio = RepositorioLancamentoMemoria()
-
+def test_obter_lancamento(repositorio):
     lancamento = criar_lancamento()
 
     repositorio.adicionar(lancamento)
 
     resultado = repositorio.obter(lancamento.id)
 
-    assert resultado == lancamento
+    assert resultado.id == lancamento.id
+    assert resultado.descricao == lancamento.descricao
+    assert resultado.valor == lancamento.valor
+    assert resultado.data == lancamento.data
+    assert resultado.categoria.nome == lancamento.categoria.nome
 
 
-def test_listar_lancamentos():
-    repositorio = RepositorioLancamentoMemoria()
-
+def test_listar_lancamentos(repositorio):
     lancamento1 = criar_lancamento()
-    lancamento2 = criar_lancamento()
+    lancamento2 = Lancamento(
+        "Aluguel",
+        1200.0,
+        date(2026, 11, 5),
+        Categoria("Despesa"),
+    )
 
     repositorio.adicionar(lancamento1)
     repositorio.adicionar(lancamento2)
@@ -63,12 +78,11 @@ def test_listar_lancamentos():
     resultado = repositorio.listar()
 
     assert len(resultado) == 2
-    assert lancamento1 in resultado
-    assert lancamento2 in resultado
-    
-def test_atualizar_lancamento():
-    repositorio = RepositorioLancamentoMemoria()
+    assert resultado[0].id == 1
+    assert resultado[1].id == 2
 
+
+def test_atualizar_lancamento(repositorio):
     lancamento = criar_lancamento()
 
     repositorio.adicionar(lancamento)
