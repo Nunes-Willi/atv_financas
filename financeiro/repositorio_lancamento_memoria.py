@@ -16,6 +16,9 @@ class RepositorioLancamentoMemoria(RepositorioLancamento):
         self._proximo_id += 1
 
     def obter(self, id: int) -> Lancamento:
+        if id not in self._lancamentos:
+            raise ValueError("Lançamento não encontrado")
+        
         return self._lancamentos[id]
 
     def listar(self) -> list[Lancamento]:

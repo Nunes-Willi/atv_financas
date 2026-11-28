@@ -1,23 +1,32 @@
 from financeiro.importador_banco import CriadorImportador
+from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
 
 
 class ServicoImportacao:
 
-    def __init__(self, criador_importador):
+    def __init__(self, criador_importador, repositorio):
         self.criador_importador = criador_importador
+        self.repositorio = repositorio
 
     def importar(self, banco, caminho):
         importador = self.criador_importador.criar(banco)
+        
+        lancamentos = importador.importar(caminho)
+        
+        for lancamento in lancamentos:
+            self.repositorio.adicionar(lancamento)
 
-        return importador.importar(caminho)
+        return lancamentos
 
 
 def montar_aplicacao():
 
     criador_importador = CriadorImportador()
+    repositorio = RepositorioLancamentoMemoria()
 
     servico = ServicoImportacao(
-        criador_importador
+        criador_importador,
+        repositorio
     )
 
     return servico

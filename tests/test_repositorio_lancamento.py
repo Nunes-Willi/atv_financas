@@ -24,7 +24,8 @@ def test_adicionar_atribui_id():
     repositorio.adicionar(lancamento)
 
     assert lancamento.id == 1
-    
+
+
 def test_adicionar_dois_lancamentos_atribui_ids_diferentes():
     repositorio = RepositorioLancamentoMemoria()
 
@@ -36,7 +37,8 @@ def test_adicionar_dois_lancamentos_atribui_ids_diferentes():
 
     assert lancamento1.id == 1
     assert lancamento2.id == 2
-    
+
+
 def test_obter_lancamento():
     repositorio = RepositorioLancamentoMemoria()
 
@@ -47,18 +49,8 @@ def test_obter_lancamento():
     resultado = repositorio.obter(lancamento.id)
 
     assert resultado == lancamento
-    
-def test_obter_lancamento():
-    repositorio = RepositorioLancamentoMemoria()
 
-    lancamento = criar_lancamento()
 
-    repositorio.adicionar(lancamento)
-
-    resultado = repositorio.obter(lancamento.id)
-
-    assert resultado == lancamento
-    
 def test_listar_lancamentos():
     repositorio = RepositorioLancamentoMemoria()
 
@@ -73,3 +65,20 @@ def test_listar_lancamentos():
     assert len(resultado) == 2
     assert lancamento1 in resultado
     assert lancamento2 in resultado
+    
+def test_atualizar_lancamento():
+    repositorio = RepositorioLancamentoMemoria()
+
+    lancamento = criar_lancamento()
+
+    repositorio.adicionar(lancamento)
+
+    lancamento.descricao = "Salário atualizado"
+    lancamento.valor = 3500.0
+
+    repositorio.atualizar(lancamento)
+
+    resultado = repositorio.obter(lancamento.id)
+
+    assert resultado.descricao == "Salário atualizado"
+    assert resultado.valor == 3500.0
