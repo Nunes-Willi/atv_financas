@@ -5,8 +5,8 @@ import pytest
 
 from financeiro.categoria import Categoria
 from financeiro.lancamento import Lancamento
-from financeiro.repositorio_lancamento_memoria import (RepositorioLancamentoMemoria,)
-from financeiro.repositorio_lancamento_sqlite import (RepositorioLancamentoSQLite,)
+from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
+from financeiro.repositorio_lancamento_sqlite import RepositorioLancamentoSQLite
 from financeiro.sqlite import criar_esquema
 
 

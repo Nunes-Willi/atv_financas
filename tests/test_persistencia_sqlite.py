@@ -4,7 +4,7 @@ from datetime import date
 from financeiro.categoria import Categoria
 from financeiro.sqlite import criar_esquema
 from financeiro.lancamento import Lancamento
-from financeiro.repositorio_lancamento_sqlite import (RepositorioLancamentoSQLite,)
+from financeiro.repositorio_lancamento_sqlite import RepositorioLancamentoSQLite
 
 
 def test_dados_sobrevivem_ao_reinicio(tmp_path):

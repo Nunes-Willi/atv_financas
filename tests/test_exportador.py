@@ -208,9 +208,9 @@ class TestExportarHTML:
         exportador.add_corpo(documento, [lancamento])
 
         assert "<table>" in documento
-        assert f"<td> {lancamento.data} </td>" in documento
-        assert f"<td> {lancamento.descricao} </td>" in documento
-        assert f"<td> {lancamento.valor} </td>" in documento
+        assert f"<td> {lancamento.data} </td>" in documento[1]
+        assert f"<td> {lancamento.descricao} </td>" in documento[1]
+        assert f"<td> {lancamento.valor} </td>" in documento[1]
 
     def test_add_rodape(self):
         exportador = ExportarHTML()
