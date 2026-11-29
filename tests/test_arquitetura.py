@@ -1,6 +1,6 @@
 import ast
 from pathlib import Path
-import pytest
+
 
 RAIZ = Path(__file__).parent.parent
 CAMADAS = {"dominio", "aplicacao", "infraestrutura"}
@@ -33,12 +33,5 @@ def test_dominio_nao_conhece_as_outras_camadas():
     )
 
 
-import pytest
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="dívida arquitetural: a aplicação ainda importa uma implementação concreta da infraestrutura",
-)
 def test_aplicacao_nao_conhece_a_infraestrutura():
     assert "infraestrutura" not in _camadas_importadas("aplicacao")
