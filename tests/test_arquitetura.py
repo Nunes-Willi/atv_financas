@@ -1,6 +1,8 @@
 import ast
 from pathlib import Path
 
+import pytest
+
 
 RAIZ = Path(__file__).parent.parent
 CAMADAS = {"dominio", "aplicacao", "infraestrutura"}
@@ -20,6 +22,7 @@ def _camadas_importadas(camada: str) -> set[str]:
                     partes[0] == "financeiro"
                     and len(partes) > 1
                     and partes[1] in CAMADAS
+                    and partes[1] != camada
                 ):
                     importadas.add(partes[1])
 
@@ -35,3 +38,21 @@ def test_dominio_nao_conhece_as_outras_camadas():
 
 def test_aplicacao_nao_conhece_a_infraestrutura():
     assert "infraestrutura" not in _camadas_importadas("aplicacao")
+
+
+def test_infraestrutura_so_depende_de_dominio_e_aplicacao():
+    importadas = _camadas_importadas("infraestrutura")
+
+    assert importadas <= {"dominio", "aplicacao"}
+
+
+def test_nao_ha_modulos_soltos_alem_da_raiz_de_composicao():
+    financeiro = RAIZ / "financeiro"
+
+    modulos_soltos = {
+        arquivo.stem
+        for arquivo in financeiro.glob("*.py")
+        if arquivo.stem != "__init__"
+    }
+
+    assert modulos_soltos <= {"composicao"}

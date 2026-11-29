@@ -30,7 +30,7 @@ class TestImportarExtrato:
         repositorio = RepositorioLancamentoMemoria()
         servico = ImportarExtrato(criador, repositorio)
 
-        resultado = servico.importar("BANCO_X","arquivo.csv")
+        resultado = servico.executar("BANCO_X","arquivo.csv")
 
         assert resultado[0].descricao == "Lançamento de teste"
 
