@@ -1,6 +1,6 @@
 
-from financeiro.lancamento import Lancamento
-from financeiro.estrategia_rendimento import EstrategiaRendimento
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.estrategia_rendimento import EstrategiaRendimento
 
 class Conta:
     def __init__(self, nome: str, idade: int, saldo: float) -> None:

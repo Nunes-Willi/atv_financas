@@ -1,9 +1,9 @@
 from datetime import date
 
-from financeiro.servico_importacao import ServicoImportacao
-from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
-from financeiro.lancamento import Lancamento
-from financeiro.categoria import Categoria
+from financeiro.aplicacao.importar_extrato import ImportarExtrato
+from financeiro.infraestrutura.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.categoria import Categoria
 
 class ImportadorFake:
 
@@ -23,12 +23,12 @@ class CriadorImportadorFake:
         return ImportadorFake()
 
 
-class TestServicoImportacao:
+class TestImportarExtrato:
 
     def test_importar(self):
         criador = CriadorImportadorFake()
         repositorio = RepositorioLancamentoMemoria()
-        servico = ServicoImportacao(criador, repositorio)
+        servico = ImportarExtrato(criador, repositorio)
 
         resultado = servico.importar("BANCO_X","arquivo.csv")
 
@@ -40,6 +40,6 @@ class TestServicoImportacao:
     def test_recebe_criador_importador(self):
         criador = CriadorImportadorFake()
         repositorio = RepositorioLancamentoMemoria()
-        servico = ServicoImportacao(criador, repositorio)
+        servico = ImportarExtrato(criador, repositorio)
 
         assert servico.criador_importador is criador

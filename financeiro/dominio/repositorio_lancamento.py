@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from financeiro.lancamento import Lancamento
+from financeiro.dominio.lancamento import Lancamento
 
 
 class RepositorioLancamento(ABC):

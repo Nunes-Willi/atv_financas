@@ -1,7 +1,4 @@
-from financeiro.estrategia_correcao import (
-    SemCorrecao,
-    CorrecaoTaxaFixa
-)
+from financeiro.dominio.estrategia_correcao import SemCorrecao, CorrecaoTaxaFixa
 
 
 def test_sem_correcao():

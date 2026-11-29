@@ -1,9 +1,9 @@
 import sqlite3
 
 from datetime import date
-from financeiro.categoria import Categoria
-from financeiro.lancamento import Lancamento
-from financeiro.repositorio_lancamento import RepositorioLancamento
+from financeiro.dominio.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.repositorio_lancamento import RepositorioLancamento
 
 
 class RepositorioLancamentoSQLite(RepositorioLancamento):

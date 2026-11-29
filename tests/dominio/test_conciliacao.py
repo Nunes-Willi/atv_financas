@@ -1,9 +1,9 @@
 from datetime import date
 import pytest
 
-from financeiro.categoria import Categoria
-from financeiro.lancamento import Lancamento
-from financeiro.conciliacao import Conciliacao
+from financeiro.dominio.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.conciliacao import Conciliacao
 
 
 class TestConciliacao:

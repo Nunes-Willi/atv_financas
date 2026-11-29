@@ -3,8 +3,8 @@ from abc import ABC, abstractmethod
 import csv, json
 from datetime import date
 
-from financeiro.lancamento import Lancamento
-from financeiro.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.categoria import Categoria
 
 
 #* Classe Abstrata

@@ -1,4 +1,4 @@
-from financeiro.leitor import LeitorCSV, LeitorJSON
+from financeiro.infraestrutura.leitor import LeitorCSV, LeitorJSON
 
 class ImportadorBancoX:
     def __init__(self, leitor):

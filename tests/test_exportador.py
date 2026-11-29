@@ -1,10 +1,10 @@
 import pytest
 from datetime import date
 
-from financeiro.categoria import Categoria
-from financeiro.lancamento import Lancamento
+from financeiro.dominio.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
 
-from financeiro.exportador import ExportarRelatorio, ExportarCSV, ExportarHTML, ExportarPDF
+from financeiro.infraestrutura.exportador import ExportarRelatorio, ExportarCSV, ExportarHTML, ExportarPDF
 
 #! Testes Class ExportarRelatorio(Abstrata)
 class ExportRelatorioTeste(ExportarRelatorio):

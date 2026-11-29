@@ -1,8 +1,4 @@
-from financeiro.estrategia_juros import (
-    JurosSimples,
-    JurosCompostos
-)
-
+from financeiro.dominio.estrategia_juros import JurosSimples, JurosCompostos
 
 def test_juros_simples():
     estrategia = JurosSimples()

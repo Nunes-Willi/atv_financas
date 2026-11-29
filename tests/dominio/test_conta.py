@@ -1,13 +1,10 @@
 from datetime import date
 import pytest
 
-from financeiro.conta import Conta
-from financeiro.categoria import Categoria
-from financeiro.lancamento import Lancamento
-from financeiro.estrategia_rendimento import (
-    SemRendimento,
-    PercentualRendido
-)
+from financeiro.dominio.conta import Conta
+from financeiro.dominio.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.estrategia_rendimento import SemRendimento, PercentualRendido
 
 
 class TestConta:

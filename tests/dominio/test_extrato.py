@@ -1,9 +1,9 @@
 from datetime import date
 
-from financeiro.categoria import Categoria
-from financeiro.lancamento import Lancamento
-from financeiro.fechamento import Fechamento
-from financeiro.extrato import Extrato
+from financeiro.dominio.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.fechamento import Fechamento
+from financeiro.dominio.extrato import Extrato
 
 
 class TestExtrato:

@@ -3,11 +3,11 @@ import sqlite3
 
 import pytest
 
-from financeiro.categoria import Categoria
-from financeiro.lancamento import Lancamento
-from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
-from financeiro.repositorio_lancamento_sqlite import RepositorioLancamentoSQLite
-from financeiro.sqlite import criar_esquema
+from financeiro.dominio.categoria import Categoria
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.infraestrutura.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
+from financeiro.infraestrutura.repositorio_lancamento_sqlite import RepositorioLancamentoSQLite
+from financeiro.infraestrutura.sqlite import criar_esquema
 
 
 def criar_lancamento():

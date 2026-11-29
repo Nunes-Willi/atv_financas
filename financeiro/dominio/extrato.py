@@ -1,4 +1,4 @@
-from financeiro.fechamento import Fechamento
+from financeiro.dominio.fechamento import Fechamento
 
 class Extrato:
     def __init__(self, mes: int, ano: int, fechamentos: list[Fechamento]) -> None:

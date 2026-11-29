@@ -1,4 +1,4 @@
-from financeiro.lancamento import Lancamento
+from financeiro.dominio.lancamento import Lancamento
 
 class Conciliacao:
     def __init__(

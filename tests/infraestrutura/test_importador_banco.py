@@ -1,8 +1,8 @@
 import pytest
 
-from financeiro.importador_banco import ImportadorBancoX, ImportadorBancoY, CriadorImportador
+from financeiro.infraestrutura.importador_banco import ImportadorBancoX, ImportadorBancoY, CriadorImportador
 
-from financeiro.leitor import LeitorCSV, LeitorJSON
+from financeiro.infraestrutura.leitor import LeitorCSV, LeitorJSON
 
 class TestImportadorBanco:
 

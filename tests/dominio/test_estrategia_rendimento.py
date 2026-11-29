@@ -1,10 +1,6 @@
 import pytest
 
-from financeiro.estrategia_rendimento import (
-    SemRendimento,
-    PercentualRendido
-)
-
+from financeiro.dominio.estrategia_rendimento import SemRendimento, PercentualRendido
 
 def test_sem_rendimento():
     estrategia = SemRendimento()

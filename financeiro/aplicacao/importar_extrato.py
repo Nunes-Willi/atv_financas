@@ -1,8 +1,8 @@
-from financeiro.importador_banco import CriadorImportador
-from financeiro.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
+from financeiro.infraestrutura.importador_banco import CriadorImportador
+from financeiro.infraestrutura.repositorio_lancamento_memoria import RepositorioLancamentoMemoria
 
 
-class ServicoImportacao:
+class ImportarExtrato:
 
     def __init__(self, criador_importador, repositorio):
         self.criador_importador = criador_importador
@@ -24,7 +24,7 @@ def montar_aplicacao():
     criador_importador = CriadorImportador()
     repositorio = RepositorioLancamentoMemoria()
 
-    servico = ServicoImportacao(
+    servico = ImportarExtrato(
         criador_importador,
         repositorio
     )

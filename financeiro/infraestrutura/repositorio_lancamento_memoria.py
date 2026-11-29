@@ -1,5 +1,5 @@
-from financeiro.lancamento import Lancamento
-from financeiro.repositorio_lancamento import RepositorioLancamento
+from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.repositorio_lancamento import RepositorioLancamento
 
 
 class RepositorioLancamentoMemoria(RepositorioLancamento):

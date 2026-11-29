@@ -1,5 +1,5 @@
 from datetime import date
-from financeiro.categoria import Categoria
+from financeiro.dominio.categoria import Categoria
 
 class Lancamento:
     def __init__(self, descricao: str, valor: float, data: date, categoria: Categoria) -> None:
