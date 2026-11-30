@@ -8,6 +8,7 @@ from financeiro.aplicacao.importar_extrato import ImportarExtrato
 from financeiro.aplicacao.registrar_lancamento import RegistrarLancamento
 from financeiro.aplicacao.listar_lancamentos import ListarLancamentos
 from financeiro.aplicacao.barramento_eventos import Manipulador
+from financeiro.aplicacao.decoradores.com_log import ComLog
 
 from financeiro.aplicacao.manipuladores.registrar_auditoria import RegistrarAuditoria
 from financeiro.aplicacao.manipuladores.registrar_notificacao import RegistrarNotificacao
@@ -26,7 +27,7 @@ from financeiro.infraestrutura.barramento_memoria import BarramentoMemoria
 
 @dataclass
 class Aplicacao:
-    importar_extrato: ImportarExtrato
+    importar_extrato: ComLog
     registrar_lancamento: RegistrarLancamento
     barramento: BarramentoMemoria
     listar_lancamentos: ListarLancamentos
@@ -89,11 +90,16 @@ def montar_aplicacao(
 
     listar_lancamentos = ListarLancamentos(repositorio)
 
-    return Aplicacao(
-        importar_extrato=ImportarExtrato(
+    importar_extrato = ComLog(
+        caso_de_uso=ImportarExtrato(
             criador_importador,
             repositorio,
         ),
+        registrar=registrar,
+    )
+
+    return Aplicacao(
+        importar_extrato=importar_extrato,
         registrar_lancamento=registrar_lancamento,
         listar_lancamentos=listar_lancamentos,
         barramento=barramento,
