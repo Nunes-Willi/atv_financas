@@ -2,6 +2,8 @@ from typing import Callable
 
 from financeiro.composicao import Aplicacao
 from financeiro.dominio.lancamento import Lancamento
+from financeiro.dominio.categoria import Categoria
+from datetime import date
 
 
 Entrada = Callable[[str], str]
@@ -55,7 +57,9 @@ class Menu:
                 self._saida(f"Erro: {erro}")
 
     def _registrar_lancamento(self) -> None:
-        categoria = self._entrada("Categoria: ").strip()
+        categoria = Categoria(
+            input("Categoria: ")
+        )
         descricao = self._entrada("Descricao: ").strip()
     
         try:
@@ -64,7 +68,9 @@ class Menu:
             self._saida("Erro: valor invalido.")
             return
     
-        data = self._entrada("Data (AAAA-MM-DD): ").strip()
+        data = date.fromisoformat(
+            input("Data (AAAA-MM-DD): ")
+        )  
     
         lancamento = Lancamento(
             categoria=categoria,

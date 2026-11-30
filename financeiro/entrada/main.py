@@ -3,6 +3,7 @@ from financeiro.entrada.cenario import cenario_lancamentos
 from financeiro.entrada.menu import Menu
 
 
+
 def main():
     app = montar_aplicacao()
 
