@@ -1,6 +1,5 @@
-import pytest
-
 from financeiro.aplicacao.registrar_lancamento import RegistrarLancamento
+from financeiro.dominio.eventos import LancamentoRegistrado
 
 
 class RepositorioFake:
@@ -12,18 +11,23 @@ class RepositorioFake:
         self.lancamentos.append(lancamento)
 
 
-class ObservadorFake:
+class BarramentoFake:
 
     def __init__(self):
-        self.lancamentos = []
+        self.eventos = []
 
-    def atualizar(self, lancamento):
-        self.lancamentos.append(lancamento)
+    def publicar(self, evento):
+        self.eventos.append(evento)
 
 
 def test_registrar_lancamento_adiciona_no_repositorio():
     repositorio = RepositorioFake()
-    registrar = RegistrarLancamento(repositorio)
+    barramento = BarramentoFake()
+
+    registrar = RegistrarLancamento(
+        repositorio,
+        barramento,
+    )
 
     lancamento = object()
 
@@ -32,83 +36,43 @@ def test_registrar_lancamento_adiciona_no_repositorio():
     assert repositorio.lancamentos == [lancamento]
 
 
-def test_registrar_lancamento_notifica_observador():
+def test_registrar_lancamento_publica_evento():
     repositorio = RepositorioFake()
-    observador = ObservadorFake()
+    barramento = BarramentoFake()
 
-    registrar = RegistrarLancamento(repositorio)
-    registrar.adicionar_observador(observador)
+    registrar = RegistrarLancamento(
+        repositorio,
+        barramento,
+    )
 
     lancamento = object()
 
     registrar.executar(lancamento)
 
-    assert observador.lancamentos == [lancamento]
+    assert barramento.eventos == [
+        LancamentoRegistrado(lancamento)
+    ]
 
 
-def test_registrar_lancamento_notifica_varios_observadores():
-    repositorio = RepositorioFake()
-    observador1 = ObservadorFake()
-    observador2 = ObservadorFake()
+def test_registrar_lancamento_salva_antes_de_publicar():
+    ordem = []
 
-    registrar = RegistrarLancamento(repositorio)
+    class Repositorio:
+        def adicionar(self, lancamento):
+            ordem.append("repositorio")
 
-    registrar.adicionar_observador(observador1)
-    registrar.adicionar_observador(observador2)
+    class Barramento:
+        def publicar(self, evento):
+            ordem.append("barramento")
 
-    lancamento = object()
+    registrar = RegistrarLancamento(
+        Repositorio(),
+        Barramento(),
+    )
 
-    registrar.executar(lancamento)
+    registrar.executar(object())
 
-    assert observador1.lancamentos == [lancamento]
-    assert observador2.lancamentos == [lancamento]
-
-
-def test_registrar_lancamento_remove_observador():
-    repositorio = RepositorioFake()
-    observador = ObservadorFake()
-
-    registrar = RegistrarLancamento(repositorio)
-
-    registrar.adicionar_observador(observador)
-    registrar.remover_observador(observador)
-
-    lancamento = object()
-
-    registrar.executar(lancamento)
-
-    assert observador.lancamentos == []
-
-
-def test_registrar_lancamento_funciona_sem_observadores():
-    repositorio = RepositorioFake()
-    registrar = RegistrarLancamento(repositorio)
-
-    lancamento = object()
-
-    registrar.executar(lancamento)
-
-    assert repositorio.lancamentos == [lancamento]
-    
-class ObservadorQueFalha:
-
-    def atualizar(self, lancamento):
-        raise RuntimeError("falhei")
-
-
-def test_observador_que_falha_impede_os_seguintes():
-    repositorio = RepositorioFake()
-    registrar = RegistrarLancamento(repositorio)
-
-    observador_depois = ObservadorFake()
-
-    registrar.adicionar_observador(ObservadorQueFalha())
-    registrar.adicionar_observador(observador_depois)
-
-    lancamento = object()
-
-    with pytest.raises(RuntimeError, match="falhei"):
-        registrar.executar(lancamento)
-
-    assert observador_depois.lancamentos == []
-    assert repositorio.lancamentos == [lancamento]
+    assert ordem == [
+        "repositorio",
+        "barramento",
+    ]

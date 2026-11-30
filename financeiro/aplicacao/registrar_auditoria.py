@@ -1,12 +1,12 @@
-from financeiro.aplicacao.obs_lancamento import ObsLancamento
+from financeiro.dominio.eventos import LancamentoRegistrado
 
 
-class RegistrarAuditoria(ObsLancamento):
+class RegistrarAuditoria:
 
     def __init__(self):
         self.registros = []
 
-    def atualizar(self, lancamento) -> None:
+    def __call__(self, evento: LancamentoRegistrado) -> None:
         self.registros.append(
-            f"Lançamento {lancamento.id} registrado"
+            f"Lançamento {evento.lancamento.id} registrado"
         )
