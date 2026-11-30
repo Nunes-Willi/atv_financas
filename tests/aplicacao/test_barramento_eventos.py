@@ -1,6 +1,6 @@
 from financeiro.dominio.eventos import LancamentoRegistrado
 from financeiro.infraestrutura.barramento_memoria import BarramentoMemoria
-
+import pytest
 
 class LancamentoFake:
     id = 1
@@ -70,3 +70,53 @@ class TestBarramentoMemoria:
         evento = LancamentoRegistrado(LancamentoFake())
 
         barramento.publicar(evento)
+        
+class EventoTeste:
+    pass
+
+
+def test_sem_ao_falhar_propaga_excecao():
+    barramento = BarramentoMemoria()
+
+    def manipulador_com_erro(evento):
+        raise ValueError("Falha no manipulador")
+
+    executados = []
+
+    def segundo_manipulador(evento):
+        executados.append(evento)
+
+    barramento.inscrever(EventoTeste, manipulador_com_erro)
+    barramento.inscrever(EventoTeste, segundo_manipulador)
+
+    with pytest.raises(ValueError, match="Falha no manipulador"):
+        barramento.publicar(EventoTeste())
+
+    assert executados == []
+
+
+def test_com_ao_falhar_continua_executando_manipuladores():
+    falhas = []
+    executados = []
+
+    def registrar_falha(evento, manipulador, erro):
+        falhas.append((evento, manipulador, erro))
+
+    barramento = BarramentoMemoria(ao_falhar=registrar_falha)
+
+    def manipulador_com_erro(evento):
+        raise ValueError("Falha no manipulador")
+
+    def segundo_manipulador(evento):
+        executados.append(evento)
+
+    barramento.inscrever(EventoTeste, manipulador_com_erro)
+    barramento.inscrever(EventoTeste, segundo_manipulador)
+
+    evento = EventoTeste()
+    barramento.publicar(evento)
+
+    assert len(falhas) == 1
+    assert falhas[0][0] is evento
+    assert isinstance(falhas[0][2], ValueError)
+    assert executados == [evento]

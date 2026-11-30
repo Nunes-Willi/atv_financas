@@ -56,3 +56,11 @@ def test_nao_ha_modulos_soltos_alem_da_raiz_de_composicao():
     }
 
     assert modulos_soltos <= {"composicao"}
+    
+def test_entrada_nao_conhece_a_infraestrutura():
+    assert "infraestrutura" not in _camadas_importadas("entrada")
+
+
+def test_nenhuma_camada_interna_importa_a_entrada():
+    for camada in ("dominio", "aplicacao", "infraestrutura"):
+        assert "entrada" not in _camadas_importadas(camada), camada
