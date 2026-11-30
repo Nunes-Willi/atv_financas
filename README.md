@@ -107,9 +107,12 @@ pip install pytest
 ```
 
 ### 4. Executar os testes
-
 ```bash
 pytest
+```
+ou
+```bash
+python -m  pytest
 ```
 
 ## Arquitetura
@@ -245,6 +248,56 @@ Por fim, foram criados testes de arquitetura para verificar se as dependências 
 
 > **Resposta das atividades:**  
 > Os testes de arquitetura ajudam a identificar dependências indevidas entre as camadas. No desenvolvimento do projeto, o teste identificou que a própria infraestrutura estava sendo contabilizada como uma dependência dela mesma, sendo necessário ajustar o teste para desconsiderar essa dependência interna.
+>
+> ## Módulo 6 — Eventos
+
+Neste módulo o projeto passou a trabalhar com eventos de domínio, permitindo que diferentes partes do sistema reajam a acontecimentos sem que os casos de uso precisem conhecer diretamente todos os componentes envolvidos.
+
+Inicialmente, foi estudado o padrão **Observer**, que permite que objetos interessados sejam avisados quando determinada operação acontece. No Projeto Financeiro, essa ideia foi aplicada ao registro de lançamentos, pois uma mesma operação pode gerar diferentes reações, como registrar uma auditoria, emitir uma notificação e verificar se uma meta financeira foi ultrapassada.
+
+Depois, essa estrutura evoluiu para um **barramento de eventos**, que centraliza a publicação e a inscrição dos interessados. Foi criado o evento `LancamentoRegistrado`, representando o fato de que um lançamento foi registrado. O caso de uso `RegistrarLancamento` publica esse evento depois de armazenar o lançamento no repositório.
+
+Também foram criados os manipuladores `RegistrarAuditoria`, `RegistrarNotificacao` e `AlertaMetaEstourada`. Cada um possui uma responsabilidade específica e pode reagir ao evento sem que o caso de uso precise conhecer suas implementações.
+
+O projeto também passou a tratar as falhas dos manipuladores. O `BarramentoMemoria` permite receber uma função `ao_falhar`, que registra os erros ocorridos durante o processamento e permite que os próximos manipuladores continuem sendo executados.
+
+Além disso, foi criada a classe `Meta`, responsável por representar um limite financeiro associado a uma categoria. O manipulador `AlertaMetaEstourada` acumula os valores dos lançamentos da categoria e identifica quando o limite definido foi ultrapassado.
+
+Na sequência, foi criada a camada de entrada, organizada no pacote `financeiro/entrada/`. Essa camada contém o cenário demonstrativo, o menu interativo e o ponto de entrada principal. Também foi implementado o caso de uso `ListarLancamentos`, permitindo consultar os lançamentos armazenados.
+
+O arquivo `main.py` passou a ser o ponto de partida da aplicação, enquanto `cenario.py` demonstra o funcionamento do sistema com dados fixos e `menu.py` permite a interação pelo terminal. Dessa forma, a interface fica separada das camadas internas e utiliza os casos de uso disponibilizados pela raiz de composição.
+
+Por fim, no capítulo bônus, foi escolhido o padrão **Decorator** para adicionar registros de execução ao caso de uso `ImportarExtrato`. Foi criada a classe `ComLog`, que envolve o caso de uso original e registra o início da importação, sua conclusão e possíveis falhas, sem modificar a implementação de `ImportarExtrato`.
+
+> **Resposta das atividades:**  
+> O registro de um lançamento é a responsabilidade principal do caso de uso `RegistrarLancamento`. A auditoria, a notificação e a verificação de metas são reações ao acontecimento e, por isso, não precisam fazer parte da lógica principal do caso de uso. Separar essas responsabilidades permite adicionar novos comportamentos sem modificar a operação de registro.
+
+> **Resposta das atividades:**  
+> O Observer permite que diferentes componentes sejam avisados quando um lançamento é registrado. Entretanto, manter uma lista de observadores dentro de cada caso de uso gera repetição e faz com que cada observador fique associado a um tipo específico de acontecimento. Por isso, a solução evoluiu para um barramento de eventos, que centraliza as inscrições e publicações.
+
+> **Resposta das atividades:**  
+> O evento `LancamentoRegistrado` carrega o próprio objeto `Lancamento`, pois os manipuladores precisam acessar informações como valor, categoria, descrição e data. Dessa forma, eles conseguem executar suas responsabilidades sem precisar reconstruir o objeto ou realizar uma nova consulta ao repositório.
+
+> **Resposta das atividades:**  
+> O evento é publicado pelo caso de uso `RegistrarLancamento`, depois que o lançamento é armazenado no repositório. Assim, os manipuladores recebem a informação de que o registro realmente aconteceu, e não uma intenção de registrar um lançamento.
+
+> **Resposta das atividades:**  
+> A interface foi separada em uma quarta camada, chamada `entrada`. Ela recebe os dados do usuário, chama os casos de uso e apresenta os resultados. O domínio e a aplicação não precisam conhecer o menu ou o terminal, e a camada de entrada não deve importar diretamente a infraestrutura.
+
+> **Resposta das atividades:**  
+> O cenário demonstrativo utiliza dados fixos para mostrar o funcionamento do sistema, enquanto o menu permite que o usuário escolha as operações. O `main.py` centraliza a inicialização e entrega à interface a aplicação já montada pela raiz de composição.
+
+> **Resposta das atividades:**  
+> Quando o alerta de meta estourada lança uma exceção, o lançamento já foi armazenado antes da publicação do evento. Para evitar que a falha de um manipulador interrompa os demais ou faça a operação parecer malsucedida, foi escolhida a estratégia de isolar e registrar a falha. A função `ao_falhar` registra a ocorrência na auditoria e no mecanismo de log, permitindo que os próximos manipuladores continuem sendo executados.
+
+> **Resposta das atividades:**  
+> O repositório persiste os lançamentos quando a aplicação utiliza SQLite. A meta, os registros de auditoria, as notificações e os estados internos dos manipuladores permanecem em memória e não são preservados após o encerramento do processo. Para tornar o sistema mais completo, seria necessário implementar a persistência dessas informações.
+
+> **Resposta das atividades:**  
+> O padrão Decorator foi escolhido porque a importação precisava registrar informações de execução sem adicionar essa responsabilidade diretamente ao caso de uso `ImportarExtrato`. O `ComLog` envolve o caso de uso, executa os registros antes e depois da operação e propaga novamente as exceções quando ocorre uma falha.
+
+> **Resposta das atividades:**  
+> Uma alternativa considerada seria adicionar os registros diretamente em `ImportarExtrato`. Essa solução foi descartada porque misturaria a lógica de importação com a responsabilidade de logging. O Decorator permite acrescentar esse comportamento sem modificar o caso de uso original, embora introduza uma classe adicional e uma camada de delegação.
 
 ## Decisões de projeto
 
@@ -278,6 +331,42 @@ Por fim, foram criados testes de arquitetura para verificar se as dependências 
 
 **Raiz de composição:** a criação dos objetos concretos fica concentrada em `composicao.py`, mantendo a escolha das tecnologias fora do domínio e da aplicação.
 
+**Observer e eventos:** inicialmente, foi estudado o padrão Observer para permitir que diferentes componentes reagissem ao registro de um lançamento. A solução evoluiu para um barramento de eventos, evitando manter listas de observadores dentro de cada caso de uso. Assim, `RegistrarLancamento` publica `LancamentoRegistrado`, e os componentes interessados se inscrevem no barramento.
+
+**Evento de domínio:** `LancamentoRegistrado` representa um fato que já aconteceu. O evento utiliza o nome no passado e é imutável por meio de `@dataclass(frozen=True)`. Ele carrega o objeto `Lancamento`, permitindo que os manipuladores acessem as informações necessárias para executar suas responsabilidades.
+
+**Publicação dos eventos:** o caso de uso `RegistrarLancamento` publica o evento somente depois de adicionar o lançamento ao repositório. Essa ordem garante que os manipuladores recebam a notificação depois que o registro já foi realizado.
+
+**Barramento de eventos:** a abstração `BarramentoEventos` pertence à aplicação, enquanto `BarramentoMemoria` implementa o contrato na infraestrutura. O barramento centraliza as inscrições e publicações, permitindo que os casos de uso desconheçam quais componentes estão reagindo aos acontecimentos.
+
+**Manipuladores:** `RegistrarAuditoria`, `RegistrarNotificacao` e `AlertaMetaEstourada` são responsáveis por reagir ao evento `LancamentoRegistrado`. Cada manipulador possui uma responsabilidade independente, e novos comportamentos podem ser adicionados por meio de novas inscrições, sem modificar `RegistrarLancamento`.
+
+**Falhas nos manipuladores:** foi utilizada uma função `ao_falhar` no `BarramentoMemoria` para tratar exceções durante a execução dos manipuladores. A falha é registrada na auditoria e no mecanismo de log, enquanto os próximos manipuladores continuam sendo executados. Essa decisão evita que uma falha secundária faça a operação principal parecer que não foi concluída.
+
+**Meta financeira:** a classe `Meta` representa um limite de gastos associado a uma categoria. O método `verificar()` compara o total acumulado com o limite definido e retorna verdadeiro quando o valor ultrapassa a meta. O limite precisa ser positivo.
+
+**Alerta de meta:** `AlertaMetaEstourada` acompanha os lançamentos de uma categoria e acumula seus valores. Quando o total ultrapassa o limite da meta, o manipulador sinaliza a ocorrência por meio de uma exceção. Dessa forma, a regra de alerta fica separada do caso de uso que registra o lançamento.
+
+**Camada de entrada:** foi criada a camada `entrada` para separar a interação com o usuário das regras internas do sistema. Ela funciona como um adaptador de entrada e pode ser substituída por outra interface, como uma API REST ou uma interface gráfica, sem exigir que o domínio conheça esses detalhes.
+
+**Cenário demonstrativo:** `cenario.py` utiliza dados fixos para demonstrar o registro de lançamentos, a publicação de eventos, a execução dos manipuladores e o estouro de uma meta. Essa implementação facilita a demonstração do funcionamento do sistema sem depender de entradas manuais.
+
+**Menu interativo:** `menu.py` permite que o usuário escolha as operações disponíveis no terminal. A interface recebe os casos de uso já configurados, apresenta os resultados e traduz exceções para mensagens compreensíveis.
+
+**Ponto de entrada:** `main.py` centraliza a inicialização do programa e chama o cenário demonstrativo ou o menu. Dessa forma, existe um único ponto de partida para executar a aplicação.
+
+**Persistência e dados temporários:** os lançamentos podem ser armazenados em memória ou SQLite, conforme a configuração da raiz de composição. Entretanto, a meta, a auditoria e as notificações permanecem em memória. Essa diferença deve ser considerada ao reiniciar a aplicação.
+
+**Tratamento de falhas:** o lançamento é armazenado antes da publicação do evento. Por isso, uma falha em um manipulador não desfaz automaticamente o registro. O barramento isola e registra a falha, mas não garante que todas as reações sejam concluídas. Essa situação representa uma forma de consistência eventual e exige acompanhamento dos erros registrados.
+
+**Padrão Decorator:** foi utilizado o padrão Decorator na classe `ComLog`, que envolve `ImportarExtrato` e adiciona registros de execução sem modificar o caso de uso original. O decorador registra o início da operação, a quantidade de lançamentos importados e eventuais falhas.
+
+**Escolha do Decorator:** o padrão foi escolhido porque o registro de logs é uma responsabilidade adicional à importação. Uma alternativa seria implementar os registros diretamente em `ImportarExtrato`, mas isso aumentaria as responsabilidades da classe. O Decorator mantém essa funcionalidade separada e permite adicionar outros comportamentos semelhantes futuramente.
+
+**Custos do Decorator:** a solução introduz uma classe adicional e uma camada de delegação entre quem utiliza o caso de uso e sua implementação original. Em contrapartida, permite adicionar comportamentos sem modificar a lógica de importação. O decorador também preserva o resultado da execução e propaga as exceções ocorridas.
+
+**Testes do Decorator:** foram criados testes para verificar os registros de início e conclusão, a quantidade de lançamentos importados, o registro de falhas e a propagação das exceções. Também foi testado se a raiz de composição disponibiliza o caso de uso já envolvido pelo decorador.
+
 **Casos especiais:**
 
 - Sem lançamentos no período: o extrato deve apresentar totais iguais a zero, conforme a implementação da classe.
@@ -288,6 +377,17 @@ Por fim, foram criados testes de arquitetura para verificar se as dependências 
 - Lançamento sem identidade: o repositório atribui a identidade quando o lançamento é adicionado.
 - Lançamento já identificado: uma nova identidade não pode ser atribuída ao mesmo lançamento.
 - Lançamento inexistente: o repositório informa erro ao tentar obter ou atualizar um lançamento que não existe.
+- - Evento sem manipuladores inscritos: o barramento não executa nenhuma reação.
+- Lançamento registrado: o evento `LancamentoRegistrado` é publicado depois que o lançamento é armazenado.
+- Meta não ultrapassada: o manipulador não gera alerta enquanto o total permanece dentro do limite.
+- Meta ultrapassada: o manipulador `AlertaMetaEstourada` sinaliza a ocorrência quando o total supera o limite.
+- Falha em manipulador sem tratamento configurado: a exceção é propagada e interrompe as próximas reações.
+- Falha em manipulador com `ao_falhar`: a ocorrência é registrada e os próximos manipuladores continuam sendo executados.
+- Lançamento após falha de manipulador: o registro permanece armazenado, pois a persistência acontece antes da publicação do evento.
+- Execução do cenário demonstrativo: utiliza dados fixos para apresentar as operações do sistema.
+- Entrada inválida no menu: a interface informa o erro sem precisar modificar as regras do domínio.
+- Importação concluída: o `ComLog` registra a quantidade de lançamentos importados.
+- Falha durante a importação: o `ComLog` registra a exceção e a propaga novamente.
 
 ## Testes
 
@@ -313,6 +413,29 @@ Entre os cenários testados estão:
 - Injeção de dependências.
 - Execução dos casos de uso.
 - Dependências permitidas entre as camadas da aplicação.
+- - Criação e validação de metas financeiras.
+- Verificação de limites de metas.
+- Criação e imutabilidade dos eventos de domínio.
+- Publicação de eventos de domínio.
+- Inscrição de manipuladores no barramento.
+- Entrega de eventos aos manipuladores correspondentes.
+- Ordem de execução dos manipuladores.
+- Publicação sem manipuladores inscritos.
+- Registro de auditoria dos acontecimentos.
+- Registro de notificações.
+- Verificação de metas por meio de manipuladores.
+- Tratamento de falhas durante a execução dos manipuladores.
+- Continuidade da execução após uma falha isolada.
+- Persistência do lançamento mesmo quando um manipulador falha.
+- Consulta dos lançamentos por meio de `ListarLancamentos`.
+- Execução do cenário demonstrativo.
+- Funcionamento do menu interativo.
+- Tradução de exceções para mensagens da interface.
+- Integração entre a camada de entrada e a raiz de composição.
+- Regras de dependência da quarta camada.
+- Registro de início e conclusão da importação pelo Decorator.
+- Registro e propagação de falhas pelo Decorator.
+- Integração do Decorator na composição da aplicação.
 
 Os testes ajudam a identificar erros e verificar se novas implementações continuam respeitando os comportamentos esperados.
 
